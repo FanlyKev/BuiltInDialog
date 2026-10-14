@@ -1,4 +1,9 @@
-QT += widgets
+QT += core gui printsupport
+
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
+TARGET = BuiltInDialog
+TEMPLATE = app
 
 CONFIG += c++17
 

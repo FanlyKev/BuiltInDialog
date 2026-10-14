@@ -1,4 +1,8 @@
 ﻿#include "cbuiltindlg.h"
+#include <QtPrintSupport/qprinter.h>
+#include <QtPrintSupport/qpagesetupdialog.h>
+#include <QtPrintSupport/QPrintDialog>
+#include <QtPrintSupport/QPrintPreviewDialog>
 //#include <QDebug>
 
 CBuiltInDlg::CBuiltInDlg(QWidget *parent) //建構函S數
@@ -58,12 +62,64 @@ void CBuiltInDlg::doPushBtn() //槽函數實作
             displayTextEdit->setPalette(palette);
         }
     }
+    if (btn == errorPushBtn)
+    {
+        QErrorMessage box(this);
+        box.setWindowTitle(QStringLiteral("錯誤訊息盒"));
+        box.showMessage(QStringLiteral("錯誤訊息盒實例xx: "));
+        box.showMessage(QStringLiteral("錯誤訊息盒實例yy: "));
+        box.showMessage(QStringLiteral("錯誤訊息盒實例zz: "));
+        box.exec();
+    }
     if (btn == filePushBtn)
     {
         QString fileName = QFileDialog::getOpenFileName(this,"挑選檔案",".","任何檔案(*.*);;文字檔(*.txt);;HTML檔(*.html)");
         displayTextEdit->setText(fileName);
         //QString fileName = QFileDialog::getSaveFileName(this,"儲存檔案", ".");
         //displayTextEdit->setText(fileName);
+    }
+    if (btn == fontPushBtn)
+    {
+        bool ok;
+        const QFont& font = QFontDialog::getFont(&ok,displayTextEdit->font(),this,QStringLiteral("字體對話盒"));
+        if (ok) displayTextEdit->setFont(font);
+    }
+    if (btn == inputPushBtn)
+    {
+        bool ok;
+        QString text = QInputDialog::getText(this,QStringLiteral("輸入對話盒"),QStringLiteral("輸入文字"),QLineEdit::Normal,QDir::home().dirName(),&ok);
+        if (ok && !text.isEmpty()) displayTextEdit->setText(text);
+    }
+    if (btn == pagePushBtn)
+    {
+        QPrinter printer(QPrinter::HighResolution);
+        QPageSetupDialog* dlg = new QPageSetupDialog(&printer,this);
+        dlg->setWindowTitle(QStringLiteral("頁面設定話方塊"));
+        if (dlg->exec()== QDialog::Accepted)
+        {
+
+        }
+    }
+    if (btn == progressPushBtn)
+    {
+        QProgressDialog progress("復裝檔案中...","取消", 0,1000,this);
+        progress.setWindowTitle("進度對話盒展示");
+        progress.show();
+        for(int i = 0; i < 10000000; i++){
+            progress.setValue(i);
+            if(progress.wasCanceled())
+            {
+                break;
+            }
+            qDebug()<<i;
+        }
+    }
+    if (btn == printPushBtn)
+    {
+        QPrinter printer(QPrinter::HighResolution);
+        QPrintDialog dialog(&printer,this);
+        if (dialog.exec() != QDialog::Accepted)
+            return;
     }
     if (btn == textcolorPushBtn)
     {
